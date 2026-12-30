@@ -367,6 +367,7 @@ class EPD:
 
     def display_4Gray(self, image):
         self.send_command(0x10)
+        buf = [0x00] * 48000
         for i in range(0, 48000):     
             temp3=0
             for j in range(0, 2):
@@ -396,9 +397,12 @@ class EPD:
                     if(j!=1 or k!=1):				
                         temp3 <<= 1
                     temp1 <<= 2
-            self.send_data(temp3)
+            buf[i] = temp3
+        # One bulk SPI transfer instead of 48000 single-byte ones
+        self.send_data2(buf)
             
         self.send_command(0x13)	       
+        buf = [0x00] * 48000
         for i in range(0, 48000):       
             temp3=0
             for j in range(0, 2):
@@ -428,7 +432,9 @@ class EPD:
                     if(j!=1 or k!=1):					
                         temp3 <<= 1
                     temp1 <<= 2
-            self.send_data(temp3)
+            buf[i] = temp3
+        # One bulk SPI transfer instead of 48000 single-byte ones
+        self.send_data2(buf)
         
         self.send_command(0x12)
         epdconfig.delay_ms(100)
